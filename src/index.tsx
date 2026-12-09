@@ -190,6 +190,9 @@ app.use('/api/users/*', authMiddleware)
 // 静态文件服务
 app.use('/static/*', serveStatic({ root: './public' }))
 
+// favicon（避免浏览器自动请求 /favicon.ico 产生 404）
+app.get('/favicon.ico', (c) => c.body(null, 204))
+
 // 编码转换API（公共API，不需要认证）
 app.post('/api/convert-encoding', async (c) => {
   try {
@@ -1782,7 +1785,7 @@ app.get('/test', (c) => {
     <html>
     <head>
         <title>Login Test</title>
-        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="/static/tailwind.css" rel="stylesheet">
     </head>
     <body class="p-8">
         <h1 class="text-2xl mb-4">Login Test</h1>
@@ -1839,9 +1842,8 @@ app.get('/', (c) => {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>商品管理系统</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <link href="/static/tailwind.css" rel="stylesheet">
+        <link href="/static/fontawesome/css/all.min.css" rel="stylesheet">
         <link href="/static/styles.css" rel="stylesheet">
     </head>
     <body class="bg-gray-50">
@@ -1958,8 +1960,8 @@ app.get('/register', (c) => {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>用户注册 - 商品管理系统</title>
-        <script src="https://cdn.tailwindcss.com"></script>
-        <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+        <link href="/static/tailwind.css" rel="stylesheet">
+        <link href="/static/fontawesome/css/all.min.css" rel="stylesheet">
         <style>
             .form-input:focus {
                 border-color: #3b82f6;
