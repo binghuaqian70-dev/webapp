@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * 优化的批量导入脚本 - 9.1数据汇总表导入版本 (多文件批量导入)
+ * 优化的批量导入脚本 - 12.1数据汇总表导入版本 (多文件批量导入)
  * 后台运行、进度统计、分阶段导入策略，支持6位小数价格精度
- * 支持AI Drive中9.1数据汇总表-utf8_part_1.csv到part_15.csv的15个分割文件批量导入
+ * 支持AI Drive中12.1数据汇总表-utf8_part_1.csv到part_10.csv的10个分割文件批量导入
  * 特性：逐个文件导入、断点续传、详细日志、实时进度、按文件内容行数智能分块
  */
 
@@ -12,23 +12,23 @@ import path from 'path';
 const PRODUCTION_URL = 'https://webapp-csv-import.pages.dev'; // 生产环境地址
 const USERNAME = 'admin';
 const PASSWORD = 'admin123';
-// 使用本地缓存目录避免AI Drive访问延迟问题
-const AI_DRIVE_PATH = '/tmp/9_1_import_cache';
-const TARGET_FILE_PREFIX = '9.1数据汇总表-utf8_part_';
-// 15个文件：9.1数据汇总表-utf8_part_1.csv 到 9.1数据汇总表-utf8_part_15.csv (注意：无前导零，使用下划线)
-const TARGET_FILES = Array.from({ length: 15 }, (_, i) => {
+// 直接从AI Drive读取（文件已在/mnt/aidrive中）
+const AI_DRIVE_PATH = '/mnt/aidrive';
+const TARGET_FILE_PREFIX = '12.1数据汇总表-utf8_part_';
+// 10个文件：12.1数据汇总表-utf8_part_1.csv 到 12.1数据汇总表-utf8_part_10.csv (注意：无前导零，使用下划线)
+const TARGET_FILES = Array.from({ length: 10 }, (_, i) => {
   const num = i + 1;
-  return `9.1数据汇总表-utf8_part_${num}.csv`;
+  return `12.1数据汇总表-utf8_part_${num}.csv`;
 });
 
-// 优化配置 - 针对9.1数据汇总表多文件批量导入调整（15个文件）
+// 优化配置 - 针对12.1数据汇总表多文件批量导入调整（10个文件）
 const MAX_RETRIES = 3;          // 最大重试次数
 const DELAY_BETWEEN_CHUNKS = 600; // 分块间延迟0.6秒
 const DELAY_BETWEEN_FILES = 2000;  // 文件间延迟2秒
 const PROGRESS_SAVE_INTERVAL = 3; // 每3个分块保存一次进度
-const PROGRESS_FILE = './9_1_import_progress.json'; // 9.1进度文件路径
-const LOG_FILE = './9_1_import.log'; // 详细日志文件
-const STATS_FILE = './9_1_import_stats.json'; // 统计数据文件
+const PROGRESS_FILE = './12_1_import_progress.json'; // 12.1进度文件路径
+const LOG_FILE = './12_1_import.log'; // 详细日志文件
+const STATS_FILE = './12_1_import_stats.json'; // 统计数据文件
 
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -227,13 +227,13 @@ async function getDbStats(token) {
   }
 }
 
-// 分割CSV内容为小块 - 针对1.15数据优化的块大小（20个文件批量处理）
+// 分割CSV内容为小块 - 针对12.1数据优化的块大小（10个文件批量处理）
 function splitCsvContent(csvContent, filename, targetChunkSize = 100) {
   const lines = csvContent.split('\n').filter(line => line.trim());
   const header = lines[0];
   const dataLines = lines.slice(1);
   
-  // 针对1.15数据采用优化的块大小策略（20个文件批量处理，根据实际行数智能分块）
+  // 针对12.1数据采用优化的块大小策略（10个文件批量处理，根据实际行数智能分块）
   const totalLines = dataLines.length;
   let chunkSize = targetChunkSize;
   
@@ -621,10 +621,10 @@ function checkSingleFile(filename) {
 
 async function main() {
   // 初始化日志
-  log('🚀 9.1数据汇总表批量导入系统启动');
+  log('🚀 12.1数据汇总表批量导入系统启动');
   log(`📍 AI Drive: ${AI_DRIVE_PATH}`);
   log(`📍 生产环境: ${PRODUCTION_URL}`);
-  log(`🎯 目标文件: ${TARGET_FILES.length}个分割文件 (part_1 - part_15)`);
+  log(`🎯 目标文件: ${TARGET_FILES.length}个分割文件 (part_1 - part_10)`);
   log(`⚙️ 导入配置: 逐个文件导入, 智能分块大小, 支持6位小数价格, 断点续传`);
   
   const startTime = Date.now();
@@ -683,7 +683,7 @@ async function main() {
     const finalDbStats = await getDbStats(token);
     
     log('\n' + '='.repeat(80));
-    log('🎉 9.1数据汇总表批量导入完成！');
+    log('🎉 12.1数据汇总表批量导入完成！');
     log('='.repeat(80));
     
     // 汇总结果
@@ -722,7 +722,7 @@ async function main() {
     importStats.fileResults = results;
     saveStats(importStats);
     
-    log('\n🎊 9.1数据汇总表批量导入任务完成！');
+    log('\n🎊 12.1数据汇总表批量导入任务完成！');
     
     // 清理进度文件（仅全部成功时清理）
     if (successfulFiles === existingFiles.length) {
